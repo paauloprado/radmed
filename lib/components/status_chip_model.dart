@@ -1,0 +1,15 @@
+import '/core/theme.dart';
+import '/core/util.dart';
+import '/core/widgets.dart';
+import 'status_chip_widget.dart' show StatusChipWidget;
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+
+class StatusChipModel extends AppModel<StatusChipWidget> {
+  @override
+  void initState(BuildContext context) {}
+
+  @override
+  void dispose() {}
+}
