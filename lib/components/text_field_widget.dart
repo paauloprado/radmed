@@ -25,6 +25,7 @@ class TextFieldWidget extends StatefulWidget {
     bool? trailingIconPresent,
     String? variant,
     bool? error,
+    bool? obscureText,
   })  : this.label = label ?? '',
         this.labelPresent = labelPresent ?? false,
         this.helper = helper ?? '',
@@ -36,7 +37,8 @@ class TextFieldWidget extends StatefulWidget {
         this.leadingIconPresent = leadingIconPresent ?? true,
         this.trailingIconPresent = trailingIconPresent ?? false,
         this.variant = variant ?? 'outlined',
-        this.error = error ?? false;
+        this.error = error ?? false,
+        this.obscureText = obscureText ?? false;
 
   final String label;
   final bool labelPresent;
@@ -52,6 +54,7 @@ class TextFieldWidget extends StatefulWidget {
   final bool trailingIconPresent;
   final String variant;
   final bool error;
+  final bool obscureText;
 
   @override
   State<TextFieldWidget> createState() => _TextFieldWidgetState();
@@ -59,6 +62,7 @@ class TextFieldWidget extends StatefulWidget {
 
 class _TextFieldWidgetState extends State<TextFieldWidget> {
   late TextFieldModel _model;
+  bool _obscureText = false;
 
   @override
   void setState(VoidCallback callback) {
@@ -73,6 +77,7 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
 
     _model.inputTextController ??= TextEditingController(text: widget!.value);
     _model.inputFocusNode ??= FocusNode();
+    _obscureText = widget.obscureText;
   }
 
   @override
@@ -227,7 +232,7 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
                     child: TextFormField(
                       controller: _model.inputTextController,
                       focusNode: _model.inputFocusNode,
-                      obscureText: false,
+                      obscureText: _obscureText,
                       textAlignVertical: TextAlignVertical.center,
                       cursorColor: AppTheme.of(context).primary,
                       cursorHeight: 18.0,
@@ -306,14 +311,27 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
                   if (valueOrDefault<bool>(
                     widget!.trailingIconPresent,
                     false,
-                  ) && widget!.trailingIcon != null) ...[
+                  ) && (widget!.trailingIcon != null || widget!.obscureText)) ...[
                     const SizedBox(width: 8.0),
-                    IconTheme.merge(
-                      data: IconThemeData(
-                        color: AppTheme.of(context).secondaryText,
-                        size: 20.0,
+                    GestureDetector(
+                      onTap: () {
+                        if (widget!.obscureText) {
+                          setState(() {
+                            _obscureText = !_obscureText;
+                          });
+                        }
+                      },
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: AppTheme.of(context).secondaryText,
+                          size: 20.0,
+                        ),
+                        child: widget!.obscureText
+                            ? Icon(_obscureText
+                                ? Icons.visibility_off_rounded
+                                : Icons.visibility_rounded)
+                            : widget!.trailingIcon!,
                       ),
-                      child: widget!.trailingIcon!,
                     ),
                   ],
                 ],

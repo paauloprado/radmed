@@ -8,6 +8,8 @@ import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import '/core/firebase_service.dart';
 import 'login_model.dart';
 export 'login_model.dart';
 
@@ -285,12 +287,10 @@ class _LoginWidgetState extends State<LoginWidget> {
                                         Icons.lock_rounded,
                                       ),
                                       leadingIconPresent: true,
-                                      trailingIcon: Icon(
-                                        Icons.visibility_off_rounded,
-                                      ),
                                       trailingIconPresent: true,
                                       variant: 'outlined',
                                       error: false,
+                                      obscureText: true,
                                     ),
                                   ),
                                 ].divide(SizedBox(height: 8.0)),
@@ -308,8 +308,65 @@ class _LoginWidgetState extends State<LoginWidget> {
                                 hoverColor: Colors.transparent,
                                 highlightColor: Colors.transparent,
                                 onTap: () async {
-                                  context.pushNamed(
-                                      WorklistDashboardWidget.routeName);
+                                  final operatorId = _model.textFieldModel1.inputTextController?.text ?? '';
+                                  final passcode = _model.textFieldModel2.inputTextController?.text ?? '';
+                                  if (operatorId.isEmpty || passcode.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text('ID do Operador e Chave de Acesso são obrigatórios.'),
+                                        backgroundColor: AppTheme.of(context).error,
+                                      ),
+                                    );
+                                    return;
+                                  }
+
+                                  setState(() {
+                                    _model.isLoggingIn = true;
+                                  });
+
+                                  try {
+                                    await FirebaseService.loginOrRegister(operatorId, passcode);
+                                    // Seed default data if database is empty
+                                    await FirebaseService.seedExamsIfEmpty();
+                                    
+                                    if (mounted) {
+                                      context.pushNamed(WorklistDashboardWidget.routeName);
+                                    }
+                                  } on FirebaseAuthException catch (e) {
+                                    String message = 'Ocorreu um erro ao iniciar sessão.';
+                                    if (e.code == 'wrong-password') {
+                                      message = 'Chave de acesso incorreta para este operador.';
+                                    } else if (e.code == 'invalid-email') {
+                                      message = 'ID do Operador inválido.';
+                                    } else if (e.code == 'weak-password') {
+                                      message = 'A chave de acesso deve ter pelo menos 6 caracteres.';
+                                    } else if (e.message != null) {
+                                      message = e.message!;
+                                    }
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text(message),
+                                          backgroundColor: AppTheme.of(context).error,
+                                        ),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Erro: $e'),
+                                          backgroundColor: AppTheme.of(context).error,
+                                        ),
+                                      );
+                                    }
+                                  } finally {
+                                    if (mounted) {
+                                      setState(() {
+                                        _model.isLoggingIn = false;
+                                      });
+                                    }
+                                  }
                                 },
                                 child: wrapWithModel(
                                   model: _model.buttonModel1,
@@ -327,7 +384,7 @@ class _LoginWidgetState extends State<LoginWidget> {
                                     variant: 'primary',
                                     size: 'large',
                                     fullWidth: true,
-                                    loading: false,
+                                    loading: _model.isLoggingIn,
                                     disabled: false,
                                   ),
                                 ),

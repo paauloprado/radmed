@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "993858808281",
+    "project_id": "radlist-1caa7",
+    "storage_bucket": "radlist-1caa7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993858808281:android:b66f19ee4503a237e791c8",
+        "android_client_info": {
+          "package_name": "app.radlist"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDP21VvoRfkhJ8FDa48m2Gl5zvmi4ZfoOY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,8 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:firebase_core/firebase_core.dart';
 import '/core/theme.dart';
 import 'core/util.dart';
 import 'core/nav/nav.dart';
@@ -10,6 +12,25 @@ import 'index.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    if (kIsWeb) {
+      await Firebase.initializeApp(
+        options: const FirebaseOptions(
+          apiKey: 'AIzaSyDP21VvoRfkhJ8FDa48m2Gl5zvmi4ZfoOY',
+          authDomain: 'radlist-1caa7.firebaseapp.com',
+          projectId: 'radlist-1caa7',
+          storageBucket: 'radlist-1caa7.firebasestorage.app',
+          messagingSenderId: '993858808281',
+          appId: '1:993858808281:web:b66f19ee4503a237e791c8',
+          databaseURL: 'https://radlist-1caa7-default-rtdb.firebaseio.com',
+        ),
+      );
+    } else {
+      await Firebase.initializeApp();
+    }
+  } catch (e) {
+    print('Failed to initialize Firebase: $e');
+  }
   GoRouter.optionURLReflectsImperativeAPIs = true;
   usePathUrlStrategy();
 

@@ -16,6 +16,7 @@ import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import '/core/firebase_service.dart';
 import 'registration_model.dart';
 export 'registration_model.dart';
 
@@ -180,7 +181,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                           updateCallback: () => safeSetState(() {}),
                           child: FormFieldGroupWidget(
                             label: 'NOME COMPLETO',
-                            child: () => FormFieldGroupChildWidget(),
+                            child: () => wrapWithModel(
+                              model: _model.childModel1,
+                              updateCallback: () => safeSetState(() {}),
+                              child: FormFieldGroupChildWidget(),
+                            ),
                           ),
                         ),
                         Row(
@@ -195,7 +200,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: FormFieldGroupWidget(
                                   label: 'ID DO PACIENTE',
-                                  child: () => FormFieldGroupChild2Widget(),
+                                  child: () => wrapWithModel(
+                                    model: _model.childModel2,
+                                    updateCallback: () => safeSetState(() {}),
+                                    child: FormFieldGroupChild2Widget(),
+                                  ),
                                 ),
                               ),
                             ),
@@ -206,7 +215,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: FormFieldGroupWidget(
                                   label: 'DATA DE NASC.',
-                                  child: () => FormFieldGroupChild3Widget(),
+                                  child: () => wrapWithModel(
+                                    model: _model.childModel3,
+                                    updateCallback: () => safeSetState(() {}),
+                                    child: FormFieldGroupChild3Widget(),
+                                  ),
                                 ),
                               ),
                             ),
@@ -268,7 +281,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                           updateCallback: () => safeSetState(() {}),
                           child: FormFieldGroupWidget(
                             label: 'MODALIDADE / TIPO DE EXAME',
-                            child: () => FormFieldGroupChild4Widget(),
+                            child: () => wrapWithModel(
+                              model: _model.childModel4,
+                              updateCallback: () => safeSetState(() {}),
+                              child: FormFieldGroupChild4Widget(),
+                            ),
                           ),
                         ),
                         Row(
@@ -283,7 +300,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: FormFieldGroupWidget(
                                   label: 'HORÁRIO',
-                                  child: () => FormFieldGroupChild5Widget(),
+                                  child: () => wrapWithModel(
+                                    model: _model.childModel5,
+                                    updateCallback: () => safeSetState(() {}),
+                                    child: FormFieldGroupChild5Widget(),
+                                  ),
                                 ),
                               ),
                             ),
@@ -294,7 +315,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: FormFieldGroupWidget(
                                   label: 'SALA',
-                                  child: () => FormFieldGroupChild6Widget(),
+                                  child: () => wrapWithModel(
+                                    model: _model.childModel6,
+                                    updateCallback: () => safeSetState(() {}),
+                                    child: FormFieldGroupChild6Widget(),
+                                  ),
                                 ),
                               ),
                             ),
@@ -315,7 +340,11 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                       updateCallback: () => safeSetState(() {}),
                       child: FormFieldGroupWidget(
                         label: 'OBSERVAÇÕES CLÍNICAS',
-                        child: () => FormFieldGroupChild8Widget(),
+                        child: () => wrapWithModel(
+                          model: _model.childModel8,
+                          updateCallback: () => safeSetState(() {}),
+                          child: FormFieldGroupChild8Widget(),
+                        ),
                       ),
                     ),
                     Container(
@@ -332,7 +361,55 @@ class _RegistrationWidgetState extends State<RegistrationWidget> {
                           hoverColor: Colors.transparent,
                           highlightColor: Colors.transparent,
                           onTap: () async {
-                            context.pushNamed(WorklistDashboardWidget.routeName);
+                            final name = _model.childModel1.textFieldModel.inputTextController?.text ?? '';
+                            final idCode = _model.childModel2.textFieldModel.inputTextController?.text ?? '';
+                            final dob = _model.childModel3.textFieldModel.inputTextController?.text ?? '';
+                            final examType = _model.childModel4.dropdownValue ?? 'RAIO-X';
+                            final time = _model.childModel5.textFieldModel.inputTextController?.text ?? '';
+                            final room = _model.childModel6.textFieldModel.inputTextController?.text ?? '';
+                            final notes = _model.childModel8.textFieldModel.inputTextController?.text ?? '';
+
+                            if (name.isEmpty || idCode.isEmpty || examType.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Nome, ID do Paciente e Tipo de Exame são obrigatórios.'),
+                                  backgroundColor: AppTheme.of(context).error,
+                                ),
+                              );
+                              return;
+                            }
+
+                            try {
+                              await FirebaseService.addExam(
+                                name: name,
+                                idCode: idCode,
+                                dateOfBirth: dob.isEmpty ? '12/05/1985' : dob,
+                                examType: examType,
+                                time: time.isEmpty ? '09:00' : time,
+                                room: room.isEmpty ? 'Sala 01' : room,
+                                status: 'Aguardando',
+                                notes: notes,
+                              );
+                              
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Exame registrado com sucesso!'),
+                                    backgroundColor: AppTheme.of(context).success,
+                                  ),
+                                );
+                                context.safePop();
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Erro ao registrar exame: $e'),
+                                    backgroundColor: AppTheme.of(context).error,
+                                  ),
+                                );
+                              }
+                            }
                           },
                           child: wrapWithModel(
                             model: _model.buttonModel1,

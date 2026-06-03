@@ -69,6 +69,7 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             name: params.getParam<String>('name', ParamType.String),
             idCode: params.getParam<String>('idCode', ParamType.String),
             examType: params.getParam<String>('examType', ParamType.String),
+            dbKey: params.getParam<String>('key', ParamType.String),
           ),
         ),
         FFRoute(
@@ -80,6 +81,7 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             examType: params.getParam<String>('examType', ParamType.String),
             status: params.getParam<String>('status', ParamType.String),
             time: params.getParam<String>('time', ParamType.String),
+            dbKey: params.getParam<String>('key', ParamType.String),
           ),
         )
       ].map((r) => r.toRoute(appStateNotifier)).toList(),

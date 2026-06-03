@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class LoginModel extends AppModel<LoginWidget> {
+  bool isLoggingIn = false;
 
   late TextFieldModel textFieldModel1;
   late TextFieldModel textFieldModel2;

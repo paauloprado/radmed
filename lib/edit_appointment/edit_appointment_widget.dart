@@ -12,6 +12,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:firebase_database/firebase_database.dart';
+import '/core/firebase_service.dart';
 import 'edit_appointment_model.dart';
 export 'edit_appointment_model.dart';
 
@@ -21,11 +23,13 @@ class EditAppointmentWidget extends StatefulWidget {
     this.name,
     this.idCode,
     this.examType,
+    this.dbKey,
   });
 
   final String? name;
   final String? idCode;
   final String? examType;
+  final String? dbKey;
 
   static String routeName = 'EditAppointment';
   static String routePath = '/editAppointment';
@@ -38,6 +42,12 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
   late EditAppointmentModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  bool _isLoading = true;
+  String? _name;
+  String? _dateOfBirth;
+  String? _examType;
+  String? _status;
 
   String _getNormalizedExamType(String? examType) {
     if (examType == null) return 'Raio-X Tórax (PA/Perfil)';
@@ -58,6 +68,35 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => EditAppointmentModel());
+    _loadExamData();
+  }
+
+  Future<void> _loadExamData() async {
+    if (widget.dbKey != null) {
+      try {
+        final snapshot = await FirebaseService.getExamRef(widget.dbKey!).get();
+        if (snapshot.exists && snapshot.value is Map) {
+          final data = Map<String, dynamic>.from(snapshot.value as Map);
+          setState(() {
+            _name = data['name'] ?? widget.name;
+            _dateOfBirth = data['dateOfBirth'] ?? '12/05/1985';
+            _examType = data['examType'] ?? widget.examType;
+            _status = data['status'] ?? 'Aguardando';
+            _isLoading = false;
+          });
+          return;
+        }
+      } catch (e) {
+        print('Error loading exam: $e');
+      }
+    }
+    setState(() {
+      _name = widget.name;
+      _dateOfBirth = '12/05/1985';
+      _examType = widget.examType;
+      _status = 'Aguardando';
+      _isLoading = false;
+    });
   }
 
   @override
@@ -77,7 +116,9 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: AppTheme.of(context).primaryBackground,
-        body: SingleChildScrollView(
+        body: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : SingleChildScrollView(
           primary: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -218,7 +259,7 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
                             helper: '',
                             helperPresent: false,
                             hint: 'Digite o nome completo',
-                            value: widget.name ?? 'KARLSSON, ERIK',
+                            value: _name ?? 'KARLSSON, ERIK',
                             onChange: '',
                             onSubmit: '',
                             leadingIconPresent: false,
@@ -243,7 +284,7 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
                             helper: '',
                             helperPresent: false,
                             hint: 'Type here...',
-                            value: '12/05/1985',
+                            value: _dateOfBirth ?? '12/05/1985',
                             onChange: '',
                             onSubmit: '',
                             leadingIcon: Icon(
@@ -276,7 +317,7 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
                             controller: _model.dropdownValueController ??=
                                 FormFieldController<String>(
                               _model.dropdownValue ??=
-                                  _getNormalizedExamType(widget.examType),
+                                  _getNormalizedExamType(_examType),
                             ),
                             options: [
                               'Raio-X Tórax (PA/Perfil)',
@@ -492,31 +533,40 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
                           verticalDirection: VerticalDirection.down,
                           clipBehavior: Clip.none,
                           children: [
-                            wrapWithModel(
-                              model: _model.statusChipModel1,
-                              updateCallback: () => safeSetState(() {}),
-                              child: StatusChipWidget(
-                                color: 'warning',
-                                label: 'AGUARDANDO',
-                                selected: false,
+                            InkWell(
+                              onTap: () => setState(() => _status = 'Aguardando'),
+                              child: wrapWithModel(
+                                model: _model.statusChipModel1,
+                                updateCallback: () => safeSetState(() {}),
+                                child: StatusChipWidget(
+                                  color: 'warning',
+                                  label: 'AGUARDANDO',
+                                  selected: _status == 'Aguardando',
+                                ),
                               ),
                             ),
-                            wrapWithModel(
-                              model: _model.statusChipModel2,
-                              updateCallback: () => safeSetState(() {}),
-                              child: StatusChipWidget(
-                                color: 'warning',
-                                label: 'EM ANDAMENTO',
-                                selected: true,
+                            InkWell(
+                              onTap: () => setState(() => _status = 'Em Andamento'),
+                              child: wrapWithModel(
+                                model: _model.statusChipModel2,
+                                updateCallback: () => safeSetState(() {}),
+                                child: StatusChipWidget(
+                                  color: 'warning',
+                                  label: 'EM ANDAMENTO',
+                                  selected: _status == 'Em Andamento',
+                                ),
                               ),
                             ),
-                            wrapWithModel(
-                              model: _model.statusChipModel3,
-                              updateCallback: () => safeSetState(() {}),
-                              child: StatusChipWidget(
-                                color: 'warning',
-                                label: 'CONCLUÍDO',
-                                selected: false,
+                            InkWell(
+                              onTap: () => setState(() => _status = 'Concluído'),
+                              child: wrapWithModel(
+                                model: _model.statusChipModel3,
+                                updateCallback: () => safeSetState(() {}),
+                                child: StatusChipWidget(
+                                  color: 'warning',
+                                  label: 'CONCLUÍDO',
+                                  selected: _status == 'Concluído',
+                                ),
                               ),
                             ),
                           ],
@@ -542,23 +592,49 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
                             label: 'AÇÕES ADMINISTRATIVAS',
                           ),
                         ),
-                        wrapWithModel(
-                          model: _model.buttonModel1,
-                          updateCallback: () => safeSetState(() {}),
-                          child: ButtonWidget(
-                            content: 'CANCELAR AGENDAMENTO',
-                            icon: Icon(
-                              Icons.block_rounded,
-                              color: AppTheme.of(context).onError,
-                              size: 16.0,
+                        InkWell(
+                          onTap: () async {
+                            if (widget.dbKey == null) return;
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: const Text('Confirmar Cancelamento'),
+                                content: const Text('Deseja realmente cancelar este agendamento? Esta ação não pode ser desfeita.'),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, false),
+                                    child: const Text('NÃO'),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(context, true),
+                                    child: const Text('SIM'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              await FirebaseService.deleteExam(widget.dbKey!);
+                              context.goNamed('WorklistDashboard');
+                            }
+                          },
+                          child: wrapWithModel(
+                            model: _model.buttonModel1,
+                            updateCallback: () => safeSetState(() {}),
+                            child: ButtonWidget(
+                              content: 'CANCELAR AGENDAMENTO',
+                              icon: Icon(
+                                Icons.block_rounded,
+                                color: AppTheme.of(context).onError,
+                                size: 16.0,
+                              ),
+                              iconPresent: true,
+                              iconEndPresent: false,
+                              variant: 'destructive',
+                              size: 'medium',
+                              fullWidth: true,
+                              loading: false,
+                              disabled: widget.dbKey == null,
                             ),
-                            iconPresent: true,
-                            iconEndPresent: false,
-                            variant: 'destructive',
-                            size: 'medium',
-                            fullWidth: true,
-                            loading: false,
-                            disabled: false,
                           ),
                         ),
                       ].divide(SizedBox(height: 12.0)),
@@ -626,6 +702,40 @@ class _EditAppointmentWidgetState extends State<EditAppointmentWidget> {
                                   flex: 1,
                                   child: InkWell(
                                     onTap: () async {
+                                      if (widget.dbKey != null) {
+                                        final nameText = _model.textFieldModel1.inputTextController?.text?.trim() ?? '';
+                                        final dobText = _model.textFieldModel2.inputTextController?.text?.trim() ?? '';
+                                        final typeText = _model.dropdownValue ?? _examType ?? '';
+                                        final statusText = _status ?? 'Aguardando';
+
+                                        if (nameText.isEmpty) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: const Text('Nome do paciente não pode ser vazio.'),
+                                              backgroundColor: AppTheme.of(context).error,
+                                            ),
+                                          );
+                                          return;
+                                        }
+
+                                        try {
+                                          await FirebaseService.updateExamMetadata(
+                                            key: widget.dbKey!,
+                                            name: nameText,
+                                            dateOfBirth: dobText,
+                                            examType: typeText,
+                                            status: statusText,
+                                          );
+                                        } catch (e) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            SnackBar(
+                                              content: Text('Erro ao salvar: $e'),
+                                              backgroundColor: AppTheme.of(context).error,
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                      }
                                       context.safePop();
                                     },
                                     child: wrapWithModel(

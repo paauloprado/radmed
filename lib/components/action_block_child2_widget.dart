@@ -16,11 +16,13 @@ class ActionBlockChild2Widget extends StatefulWidget {
     this.name,
     this.idCode,
     this.examType,
+    this.dbKey,
   });
 
   final String? name;
   final String? idCode;
   final String? examType;
+  final String? dbKey;
 
   @override
   State<ActionBlockChild2Widget> createState() =>
@@ -155,6 +157,7 @@ class _ActionBlockChild2WidgetState extends State<ActionBlockChild2Widget> {
                 'name': widget.name,
                 'idCode': widget.idCode,
                 'examType': widget.examType,
+                'key': widget.dbKey,
               }.withoutNulls,
             );
           },

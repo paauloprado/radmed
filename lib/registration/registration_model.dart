@@ -30,6 +30,14 @@ class RegistrationModel extends AppModel<RegistrationWidget> {
   late ButtonModel buttonModel1;
   late ButtonModel buttonModel2;
 
+  late FormFieldGroupChildModel childModel1;
+  late FormFieldGroupChild2Model childModel2;
+  late FormFieldGroupChild3Model childModel3;
+  late FormFieldGroupChild4Model childModel4;
+  late FormFieldGroupChild5Model childModel5;
+  late FormFieldGroupChild6Model childModel6;
+  late FormFieldGroupChild8Model childModel8;
+
   @override
   void initState(BuildContext context) {
     formFieldGroupModel1 = createModel(context, () => FormFieldGroupModel());
@@ -42,6 +50,14 @@ class RegistrationModel extends AppModel<RegistrationWidget> {
     formFieldGroupModel8 = createModel(context, () => FormFieldGroupModel());
     buttonModel1 = createModel(context, () => ButtonModel());
     buttonModel2 = createModel(context, () => ButtonModel());
+
+    childModel1 = createModel(context, () => FormFieldGroupChildModel());
+    childModel2 = createModel(context, () => FormFieldGroupChild2Model());
+    childModel3 = createModel(context, () => FormFieldGroupChild3Model());
+    childModel4 = createModel(context, () => FormFieldGroupChild4Model());
+    childModel5 = createModel(context, () => FormFieldGroupChild5Model());
+    childModel6 = createModel(context, () => FormFieldGroupChild6Model());
+    childModel8 = createModel(context, () => FormFieldGroupChild8Model());
   }
 
   @override
@@ -56,5 +72,13 @@ class RegistrationModel extends AppModel<RegistrationWidget> {
     formFieldGroupModel8.dispose();
     buttonModel1.dispose();
     buttonModel2.dispose();
+
+    childModel1.dispose();
+    childModel2.dispose();
+    childModel3.dispose();
+    childModel4.dispose();
+    childModel5.dispose();
+    childModel6.dispose();
+    childModel8.dispose();
   }
 }

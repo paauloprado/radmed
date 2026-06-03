@@ -1,4 +1,4 @@
-package com.mycompany.radlist
+package app.radlist
 
 import io.flutter.embedding.android.FlutterActivity
 
